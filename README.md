@@ -1,7 +1,7 @@
 # NORTHVALE CREST LLC — Website (EN / ES)
 
 Bilingual corporate website (English at `/`, Spanish at `/es/`) + one Vercel Serverless Function (`/api/contact`).
-Canonical domain: **https://northvalecrestllc.com** (www redirects to the apex).
+Canonical domain: **https://www.northvalecrestllc.com** (the apex redirects to www via Vercel → Domains).
 
 ## Data used (source: client kit — MASTER_PROMPT.md)
 | Field | Value |
@@ -27,19 +27,19 @@ Canonical domain: **https://northvalecrestllc.com** (www redirects to the apex).
 The form posts to `/api/contact` (server-side validation, sanitization, honeypot, minimum time on page, rate limit, origin check) and delivers by email through **Resend**. A success message is shown only after the provider confirms delivery.
 1. resend.com → Domains → add `northvalecrestllc.com` → add the SPF/DKIM records at the registrar → wait for "Verified".
 2. Create an API key.
-3. Vercel → Settings → Environment Variables: `RESEND_API_KEY`, `CONTACT_TO=supportnvcllc@gmail.com`, `CONTACT_FROM=Northvale Crest Website <inquiries@northvalecrestllc.com>`, `ALLOWED_ORIGINS=https://northvalecrestllc.com,https://www.northvalecrestllc.com` (+ the .vercel.app URL while testing).
+3. Vercel → Settings → Environment Variables: `RESEND_API_KEY`, `CONTACT_TO=supportnvcllc@gmail.com`, `CONTACT_FROM=Northvale Crest Website <inquiries@northvalecrestllc.com>`, `ALLOWED_ORIGINS=https://www.northvalecrestllc.com,https://northvalecrestllc.com` (+ the .vercel.app URL while testing).
 4. Redeploy and send a test inquiry in EN and ES.
 Without the key the form shows the official error message with the email address.
 
 ## Deploy (Vercel)
-Upload this folder to GitHub → Vercel → Framework Preset **Other**, no build command. `vercel.json` sets clean URLs, www→apex redirect, security headers (CSP with JSON-LD hashes, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP) and asset caching. `_build/` is excluded by `.vercelignore`.
+Upload this folder to GitHub → Vercel → Framework Preset **Other**, no build command. `vercel.json` sets clean URLs, security headers (CSP with JSON-LD hashes, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP) and asset caching. `_build/` is excluded by `.vercelignore`.
 
 ## DNS
 | Type | Name | Value |
 |---|---|---|
 | A | `@` | `216.198.79.1` |
 | CNAME | `www` | `cname.vercel-dns.com` |
-In Vercel → Domains: `northvalecrestllc.com` = Production, `www.northvalecrestllc.com` → redirect 308 to apex. Use project-specific values if Vercel shows them. Keep MX/SPF/DKIM/DMARC records.
+In Vercel → Domains: `www.northvalecrestllc.com` = Production, `northvalecrestllc.com` → redirect 308 to www. Do NOT add a host redirect in vercel.json (it creates a redirect loop). Use project-specific values if Vercel shows them. Keep MX/SPF/DKIM/DMARC records.
 
 ## Stack note
 The kit suggested Next.js. This delivery uses static HTML/CSS/JS + a serverless function: same features, routes, bilingual content and form backend, with no build step and minimal JavaScript (better for the Lighthouse targets). Lighthouse targets were not measured.
